@@ -16,4 +16,19 @@ export class UsersService {
   createUser () :string {
     return 'user has been created'
   }
+
+  getUserById (id: number) :object {
+    let getUser = this.users.find(x => x.id === id)
+    if (getUser) {
+      return {
+        success : true,
+        user: getUser
+      }
+    } else {
+      return {
+        success : false,
+        data: "user not found"
+      }
+    }
+  }
 }
