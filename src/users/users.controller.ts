@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Post } from '@nestjs/common';
+import { Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { UsersService } from './users.service.js';
 
 // http://localhost:3000/users
@@ -8,8 +8,8 @@ export class UsersController {
 
   // get: /users
   @Get()
-  getAllUsers ():object {
-    return this.usersService.getAllUsers();
+  getAllUsers (@Query('gender') gender: string):object[] {
+    return this.usersService.getAllUsers(gender);
   }
 
   // post: /users
