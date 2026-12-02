@@ -2,13 +2,13 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class UsersService {
-  users: {id: number, name: string, family: string, age: number, gender: "male" | "female"}[] =
+  users: {id: number, name: string, family: string, email: string, age: number, gender: "male" | "female"}[] =
   [
-    {id: 1 , name: "arthur", family: "morgan", age: 30, gender: "male"},
-    {id: 2 , name: "dutch" , family: "van der linde" , age: 40 , gender: "male"},
-    {id: 3 , name: "sadie", family: "adler", age: 28, gender: "female"},
-    {id: 4 , name: "john" , family: "marston" , age: 20, gender: "male"},
-    {id: 5 , name: "grimshaw" , family: "grave", age : 50, gender: 'female'}
+    {id: 1 , name: "arthur", family: "morgan", email: "arthur@gmail.com", age: 30, gender: "male"},
+    {id: 2 , name: "dutch" , family: "van der linde" , email: "dutch@gmail.com", age: 40 , gender: "male"},
+    {id: 3 , name: "sadie", family: "adler", age: 28, email: "sadie@gmail.com", gender: "female"},
+    {id: 4 , name: "john" , family: "marston" , age: 20, email: "john@gmail.com", gender: "male"},
+    {id: 5 , name: "grimshaw" , family: "grave", age : 50, email: "grimshaw@gmail.com", gender: 'female'}
   ];
 
 

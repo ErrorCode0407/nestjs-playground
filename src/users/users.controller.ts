@@ -1,5 +1,6 @@
-import { Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseIntPipe, Post, Query, ValidationPipe } from '@nestjs/common';
 import { UsersService } from './users.service.js';
+import { createUserDto } from './dtos/create-user.dto.js';
 
 // http://localhost:3000/users
 @Controller('users')
@@ -14,13 +15,13 @@ export class UsersController {
 
   // post: /users
   @Post()
-  createUser ():string {
+  createUser (@Body(new ValidationPipe()) user: createUserDto) :string {
     return this.usersService.createUser();
   }
 
   // get: /users/userId
   @Get(':userId')
-  getUserById (@Param('userId') userId: string) :object {
-    return this.usersService.getUserById(Number(userId));
+  getUserById (@Param('userId', ParseIntPipe) userId: number) :object {
+    return this.usersService.getUserById(userId);
   }
 }
