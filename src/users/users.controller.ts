@@ -15,7 +15,7 @@ export class UsersController {
 
   // post: /users
   @Post()
-  createUser (@Body(new ValidationPipe()) user: createUserDto) :string {
+  createUser (@Body() user: createUserDto) :string {
     return this.usersService.createUser();
   }
 

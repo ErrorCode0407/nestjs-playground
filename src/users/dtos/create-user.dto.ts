@@ -1,8 +1,6 @@
 import { IsEmail, IsNotEmpty, IsNumber, IsOptional, IsString, MinLength } from "class-validator";
 
 export class createUserDto{
-  id: number
-  
   @IsString({message: "name must be an string"})
   @IsNotEmpty({message: "name cannot be empty"})
   @MinLength(3 , {message: "name must be at least 3 character"})
