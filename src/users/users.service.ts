@@ -22,22 +22,27 @@ export class UsersService {
     return this.users
   }
 
-  createUser () :string {
-    return 'user has been created'
+  createUser (user: object) :object {
+    return {
+      success: true,
+      data: user,
+      message: 'user has been created'
+    }
   }
 
-  getUserById (id: number) :object {
-    let getUser = this.users.find(x => x.id === id)
-    if (getUser) {
-      return {
-        success : true,
-        user: getUser
-      }
-    } else {
-      return {
-        success : false,
-        data: "user not found"
-      }
+  // just for test i remove the object output
+  getUserById (id: number) {
+    let user = this.users.find(x => x.id === id)
+    let checkUser = user ? {success : true , user } : {success : false , data: "user not found"}
+    
+    return checkUser;
+  }
+
+  updateUser (user: object) :object {
+    return {
+      success: true,
+      data: user,
+      message: 'user has been updated'
     }
   }
   
