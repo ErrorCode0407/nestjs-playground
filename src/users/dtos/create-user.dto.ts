@@ -1,26 +1,31 @@
-import { IsEmail, IsNotEmpty, IsNumber, IsOptional, IsString, MinLength } from "class-validator";
+import { IsEmail, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from "class-validator";
 
 export class createUserDto{
-  @IsString({message: "name must be an string"})
-  @IsNotEmpty({message: "name cannot be empty"})
-  @MinLength(3 , {message: "name must be at least 3 character"})
-  name: string
+  @IsString({message: "first_name should be a string value."})
+  @IsNotEmpty({message: "first_name cannot be empty"})
+  @MinLength(3 , {message: "first_name must be at least 3 character"})
+  @MaxLength(20)
+  first_name: string
 
-  @IsOptional()
-  @IsString({message: "family must be an string"})
-  @IsNotEmpty({message: "family cannot be empty"})
-  @MinLength(5 , {message: "family must be at least 5 character"})
-  family: string
+  @IsString({message: "last_name should be a string value."})
+  @IsNotEmpty({message: "last_name cannot be empty"})
+  @MinLength(5 , {message: "last_name must be at least 5 character"})
+  @MaxLength(100)
+  last_name: string
 
   @IsEmail({} , {message:"please enter a valid email"})
   @IsNotEmpty({message: "email cannot be empty"})
-  @MinLength(10 , {message: 'email must be at least 10 character'})
+  @MaxLength(100)
   email: string
 
-  @IsOptional()
-  @IsNumber()
-  age: number
+  @IsString({message: "password should be a string value."})
+  @IsNotEmpty({message: "password cannot be empty"})
+  @MinLength(8 , {message: "password must be at least 8 character"})
+  @MaxLength(100)
+  password: string
   
+  @IsString({message: "gender should be a string value."})
   @IsOptional()
+  @MaxLength(10)
   gender: string
 }
