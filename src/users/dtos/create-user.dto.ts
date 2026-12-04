@@ -26,6 +26,7 @@ export class createUserDto{
   
   @IsString({message: "gender should be a string value."})
   @IsOptional()
+  @IsNotEmpty({message: "gender cannot be empty"})
   @MaxLength(10)
   gender: string
 }

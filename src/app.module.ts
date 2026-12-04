@@ -5,7 +5,7 @@ import { UsersModule } from './users/users.module.js';
 import { TweetModule } from './tweet/tweet.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Users } from './users/users.entity.js';
+import { User } from './users/user.entity.js';
 /* .env */
 import dotenv from 'dotenv';
 dotenv.config();
@@ -14,7 +14,7 @@ dotenv.config();
   imports: [UsersModule, TweetModule, AuthModule , TypeOrmModule.forRootAsync({
    useFactory: () => ({
      type: 'postgres',
-      entities: [Users],
+      entities: [User],
       synchronize: true, // this is just for development environment and we will remove this for production environment
       host: process.env.POSTGRES_HOST,
       port: Number(process.env.POSTGRES_PORT),

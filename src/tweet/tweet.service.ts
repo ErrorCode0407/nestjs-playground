@@ -11,31 +11,8 @@ export class TweetService {
     {userId: 4, content: "i miss mr pearson" , date: new Date("2018-04-04")}
   ]
 
-  getUserTweets(userId: number):object {
-    const getUser = this.userService.getUserById(userId)
-    if (getUser.success === false){
-      return {
-        success: getUser.success,
-        data: getUser.data
-      }
-    }
-    const getTweet = this.tweets.filter(t => t.userId === userId)
-
-    if (getTweet.length === 0){
-      return {
-        success: true,
-        data: []
-      }
-    }
-    
-    const response = getTweet.map((t => {
-      return {
-        author: getUser.user?.name,
-        content: t.content,
-        date: t.date
-      }
-    }))
-    return response
+  getUserTweets(userId: number):string {
+    return 'some tweet of this user'
   }
 
 

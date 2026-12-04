@@ -6,7 +6,7 @@ export class TweetController {
   constructor(private readonly tweetService: TweetService){}
 
   @Get(':userId')
-  getTweets(@Param('userId', ParseIntPipe) userId: number):object {
+  getTweets(@Param('userId', ParseIntPipe) userId: number):string {
     return this.tweetService.getUserTweets(userId)
   }
 }
