@@ -10,15 +10,17 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 @Module({
-  imports: [UsersModule, TweetModule, AuthModule , TypeOrmModule.forRoot({
-    type: 'postgres',
-    entities: [],
-    synchronize: true, // this is just for development environment and we will remove this for production environment
-    host: process.env.POSTGRES_HOST,
-    port: Number(process.env.POSTGRES_PORT),
-    username: process.env.POSTGRES_USERNAME,
-    password: process.env.POSTGRES_PASSWORD,
-    database: process.env.POSTGRES_DBNAME
+  imports: [UsersModule, TweetModule, AuthModule , TypeOrmModule.forRootAsync({
+   useFactory: () => ({
+     type: 'postgres',
+      entities: [],
+      synchronize: true, // this is just for development environment and we will remove this for production environment
+      host: process.env.POSTGRES_HOST,
+      port: Number(process.env.POSTGRES_PORT),
+      username: process.env.POSTGRES_USERNAME,
+      password: process.env.POSTGRES_PASSWORD,
+      database: process.env.POSTGRES_DBNAME
+   })
   })],
   controllers: [AppController],
   providers: [AppService],
