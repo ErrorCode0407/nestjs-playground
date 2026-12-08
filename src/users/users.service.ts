@@ -1,22 +1,22 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { User } from './user.entity.js';
+import { UserEntity } from './user.entity.js';
 import { Repository } from 'typeorm';
-import { createUserDto } from './dtos/create-user.dto.js';
+import { CreateUserDto } from './dtos/create-user.dto.js';
 
 @Injectable()
 export class UsersService {
 
   constructor (
-    @InjectRepository(User)
-    private userRepository: Repository<User>
+    @InjectRepository(UserEntity)
+    private userRepository: Repository<UserEntity>
   ){}
 
   getAllUsers (){
     return this.userRepository.find()
   }
 
-  async createUser (userDto: createUserDto){
+  async createUser (userDto: CreateUserDto){
     // validate duplicated email
     const dupEmail = await this.userRepository.findOne({
       where: {email: userDto.email}

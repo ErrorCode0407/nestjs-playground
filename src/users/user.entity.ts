@@ -1,24 +1,16 @@
-import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
-
+import { Column, CreateDateColumn, DeleteDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 
 @Entity('users')
-export class User {
+export class UserEntity {
   @PrimaryGeneratedColumn()
-  user_id: number;
+  id: number;
 
   @Column({
     type: "varchar",
-    nullable: false,
-    length: 20
+    length: 20,
+    nullable: false
   })
-  first_name: string;
-
-  @Column({
-    type: "varchar",
-    nullable: false,
-    length: 100
-  })
-  last_name: string;
+  user_name: string
 
   @Column({
     type: "varchar",
@@ -35,10 +27,12 @@ export class User {
   })
   password: string
 
-  @Column({
-    nullable: true,
-    type: "varchar",
-    length: 10
-  })
-  gender: string
+  @CreateDateColumn()
+  created_At: Date;
+
+  @UpdateDateColumn()
+  updated_At: Date;
+
+  @DeleteDateColumn()
+  deleted_At: Date;
 }
