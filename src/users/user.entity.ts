@@ -1,4 +1,6 @@
-import { Column, CreateDateColumn, DeleteDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, DeleteDateColumn, Entity, OneToMany, OneToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { ProfileEntity, type ProfileEntity as profileType } from "../profile/profile.entity.js";
+import { TweetEntity, type TweetEntity as tweetType } from "../tweet/tweet.entity.js";
 
 @Entity('users')
 export class UserEntity {
@@ -8,9 +10,10 @@ export class UserEntity {
   @Column({
     type: "varchar",
     length: 20,
+    unique: true,
     nullable: false
   })
-  user_name: string
+  user_name: string;
 
   @Column({
     type: "varchar",
@@ -18,14 +21,14 @@ export class UserEntity {
     nullable: false,
     length: 100
   })
-  email: string
+  email: string;
 
   @Column({
     type: "varchar",
     nullable: false,
     length: 100
   })
-  password: string
+  password: string;
 
   @CreateDateColumn()
   created_At: Date;
@@ -35,4 +38,11 @@ export class UserEntity {
 
   @DeleteDateColumn()
   deleted_At: Date;
+
+  @OneToOne(() => ProfileEntity, (profile) => profile.user)
+  profile: profileType;
+
+  @OneToMany(() => TweetEntity , (tweet) => tweet.user)
+  tweets: tweetType;
+  
 }
