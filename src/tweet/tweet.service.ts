@@ -1,18 +1,43 @@
 import { Injectable } from '@nestjs/common';
 import { UsersService } from '../users/users.service.js';
+import { CreateTweetDto } from './dtos/create-tweet.dto.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { TweetEntity } from './tweet.entity.js';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class TweetService {
-  constructor (private readonly userService: UsersService){}
+  constructor(
+    private readonly userService: UsersService,
 
-  tweets: {userId: number, content: string, date: Date} [] = [
-    {userId: 1, content: "i guess im afraid" , date: new Date("2018-01-01")},
-    {userId: 2, content: "we need money or we are dead" , date: new Date("2018-02-02")},
-    {userId: 4, content: "i miss mr pearson" , date: new Date("2018-04-04")}
-  ]
+    @InjectRepository(TweetEntity)
+    private tweetRepository: Repository<TweetEntity>
+  ) { }
 
-  getUserTweets(userId: number):string {
-    return 'some tweet of this user'
+  getAllTweets() {
+    return this.tweetRepository.find({
+      relations:{
+        user: true
+      }
+    })
+  }
+
+  async createTweet(userId: number, tweet: CreateTweetDto) {
+    // find the user
+    // i know this method is wrong; i just want to try it out
+    let user = await this.userService.getUserById(userId)
+    if (typeof (user) !== 'object') {
+      return 'user not found'
+    }
+
+    // create tweet
+    let newTweet = this.tweetRepository.create(tweet)
+    newTweet.user = user
+
+    // save tweet
+    await this.tweetRepository.save(newTweet)
+
+    return 'Tweet written successfully'
   }
 
 
