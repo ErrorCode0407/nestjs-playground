@@ -1,4 +1,5 @@
-import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn } from "typeorm";
+import { UserEntity, type UserEntity as userType} from "../users/user.entity.js";
 
 @Entity('profiles')
 export class ProfileEntity {
@@ -43,4 +44,8 @@ export class ProfileEntity {
     nullable: true
   })
   avatar: string;
+
+  @OneToOne(() => UserEntity, (user) => user.profile , {onDelete: 'CASCADE'})
+  @JoinColumn({name: 'user_id'})
+  user: userType;
 }
