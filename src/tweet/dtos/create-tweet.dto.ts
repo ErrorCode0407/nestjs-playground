@@ -1,4 +1,4 @@
-import {IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from "class-validator";
+import {IsArray, IsInt, IsNotEmpty, IsOptional, IsString } from "class-validator";
 
 export class CreateTweetDto{
   @IsString()
@@ -9,4 +9,9 @@ export class CreateTweetDto{
   @IsString()
   @IsNotEmpty()
   image: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsInt({each: true})
+  hashtags: number[]
 }

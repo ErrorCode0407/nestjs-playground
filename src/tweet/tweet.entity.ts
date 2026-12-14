@@ -1,5 +1,6 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { UserEntity, type UserEntity as userType } from "../users/user.entity.js";
+import { type HashtagEntity as tagType ,HashtagEntity } from "../hashtag/hashtag.entity.js";
 
 @Entity('tweets')
 export class TweetEntity {
@@ -27,4 +28,17 @@ export class TweetEntity {
   @ManyToOne(() => UserEntity , (user) => user.tweets)
   @JoinColumn({name: "user_id"})
   user: userType
+
+  @ManyToMany(() => HashtagEntity)
+  @JoinTable({name: "tweet_hashtag",
+    joinColumn: {
+      name: 'tweet_id',
+      referencedColumnName: 'id',
+    },
+    inverseJoinColumn:{
+      name: 'hashtag_id',
+      referencedColumnName: 'id'
+    }
+  })
+  hashtags: tagType[];
 }

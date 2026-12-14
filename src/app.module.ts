@@ -6,6 +6,7 @@ import { TweetModule } from './tweet/tweet.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ProfileModule } from './profile/profile.module.js';
+import { HashtagModule } from './hashtag/hashtag.module.js';
 /* .env */
 import dotenv from 'dotenv';
 dotenv.config();
@@ -22,7 +23,7 @@ dotenv.config();
       password: process.env.POSTGRES_PASSWORD,
       database: process.env.POSTGRES_DBNAME
    })
-  }), ProfileModule],
+  }), ProfileModule, HashtagModule],
   controllers: [AppController],
   providers: [AppService],
 })
