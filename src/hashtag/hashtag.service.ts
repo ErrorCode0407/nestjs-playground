@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, RequestTimeoutException } from '@nestjs/common';
 import { HashtagEntity } from './hashtag.entity.js';
 import { In, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -12,22 +12,43 @@ export class HashtagService {
   ){}
 
   async getAllHashtags(){
-    return await this.hashtagRepository.find()
+    try {
+      return await this.hashtagRepository.find({
+        relations: {
+          tweets: true
+        }
+      })
+    } catch (error) {
+      console.log(error);
+      throw new RequestTimeoutException('An error has occurred. please try again later');
+    }
+  }
+
+  async getHashtagById(hashtagId: number){
+    const hashtag = await this.hashtagRepository.findOne({
+      where: {
+        id: hashtagId
+      },
+      relations: {
+        tweets: true
+      }
+    });
+
+    if (!hashtag) throw new NotFoundException("hashtag by given id was not found");
+
+    return hashtag;
   }
 
 
-  async createHashtag(tag: CreateHashtagDto){
+  async createHashtag(hashtagDto: CreateHashtagDto){
     // validate dup tag
-    const dupTag = await this.hashtagRepository.findOne({
-      where: {name: tag.name}
-    })
+    const dupTag = await this.hashtagRepository.findOneBy({name: hashtagDto.name})
+    if (dupTag) throw new BadRequestException("This hashtag already exists.")
 
-    if (dupTag) {
-      return 'this hashtag already exists.'
-    }
-
-    const newTag = this.hashtagRepository.create(tag)
+    // create a new hashtag and save it
+    const newTag = this.hashtagRepository.create(hashtagDto)
     await this.hashtagRepository.save(newTag)
+
     return "hashtag created successfully"
   }
 
@@ -37,5 +58,25 @@ export class HashtagService {
         id: In (tagsId)
       }
     })
+  }
+
+  async deleteHashtag(tagId: number){
+    const tag = await this.getHashtagById(tagId)
+
+    const result = await this.hashtagRepository.delete({id: tag.id})
+
+    if (!result.affected) throw new NotFoundException('hashtag by given id was not found');
+
+    return 'hashtag was deleted successfully'
+  }
+
+  async softDeleteHashtag(tagId: number){
+    const tag = await this.getHashtagById(tagId)
+
+    const result = await this.hashtagRepository.softDelete({id: tag.id})
+
+    if (!result.affected) throw new NotFoundException('hashtag by given id was not found');
+    
+    return 'hashtag was deleted successfully'
   }
 }

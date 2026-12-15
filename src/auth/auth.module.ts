@@ -2,10 +2,14 @@ import { Module } from '@nestjs/common';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { UsersModule } from '../users/users.module.js';
+import { ConfigModule } from '@nestjs/config';
+import authConfig from './config/auth.config.js';
 
 @Module({
   controllers: [AuthController],
   providers: [AuthService],
-  imports: [UsersModule],
+  imports: [UsersModule,
+    ConfigModule.forFeature(authConfig)
+  ],
 })
-export class AuthModule {}
+export class AuthModule { }

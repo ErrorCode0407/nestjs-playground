@@ -7,24 +7,39 @@ import { AuthModule } from './auth/auth.module.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ProfileModule } from './profile/profile.module.js';
 import { HashtagModule } from './hashtag/hashtag.module.js';
-/* .env */
-import dotenv from 'dotenv';
-dotenv.config();
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import appConfig from './config/app.config.js';
+import databaseConfig from './config/database.config.js';
+import envValidation from './config/env.validation.js';
+
+const NODE_ENV = process.env.NODE_ENV;
 
 @Module({
-  imports: [UsersModule, TweetModule, AuthModule , TypeOrmModule.forRootAsync({
-   useFactory: () => ({
-     type: 'postgres',
-      autoLoadEntities: true,
-      synchronize: true, // this is just for development environment and we will remove this for production environment
-      host: process.env.POSTGRES_HOST,
-      port: Number(process.env.POSTGRES_PORT),
-      username: process.env.POSTGRES_USERNAME,
-      password: process.env.POSTGRES_PASSWORD,
-      database: process.env.POSTGRES_DBNAME
-   })
-  }), ProfileModule, HashtagModule],
+  imports: [UsersModule,
+    TweetModule,
+    AuthModule,
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: !NODE_ENV ? '.env' : `.env.${NODE_ENV}`,
+      load: [appConfig, databaseConfig],
+      validationSchema: envValidation
+    }),
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => (
+        console.log(configService.get<boolean>('appConfig.environment')), {
+          type: 'postgres',
+          autoLoadEntities: configService.get<boolean>('database.autoLoadEntities'),
+          synchronize: configService.get<boolean>('database.synchronize'),
+          host: configService.get<string>('database.host'),
+          port: configService.get<number>('database.port'),
+          username: configService.get<string>('database.username'),
+          password: configService.get<string>('database.password'),
+          database: configService.get<string>('database.database')
+        })
+    }), ProfileModule, HashtagModule],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule { }

@@ -7,31 +7,25 @@ import { CreateUserDto } from './dtos/create-user.dto.js';
 export class UsersController {
   constructor (private readonly usersService: UsersService){}
 
-  // get: /
+  // get: http://localhost:3000/users
   @Get()
   getAllUsers (){
     return this.usersService.getAllUsers();
   }
 
-  // post: /
+  // post: http://localhost:3000/users
   @Post()
-  createUser (@Body() user: CreateUserDto){
-    return this.usersService.createUser(user);
+  createUser (@Body() userDto: CreateUserDto){
+    return this.usersService.createUser(userDto);
   }
 
-  // get: /userId
+  // get: http://localhost:3000/users/userId
   @Get(':userId')
   getUserById (@Param('userId', ParseIntPipe) userId: number){
     return this.usersService.getUserById(userId)
   }
 
-  // patch: /userId
-  @Patch(':userId')
-  updateUser (@Param('userId', ParseIntPipe) userId: number):string {
-    return 'user has been updated'
-  }
-
-  // Delete: /userId
+  // Delete: http://localhost:3000/users/userId
   @Delete(':userId')
   deleteUser (@Param('userId', ParseIntPipe) userId: number){
     return this.usersService.deleteUser(userId)

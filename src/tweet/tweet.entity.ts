@@ -29,7 +29,7 @@ export class TweetEntity {
   @JoinColumn({name: "user_id"})
   user: userType
 
-  @ManyToMany(() => HashtagEntity)
+  @ManyToMany(() => HashtagEntity,(hashtag) => hashtag.tweets)
   @JoinTable({name: "tweet_hashtag",
     joinColumn: {
       name: 'tweet_id',

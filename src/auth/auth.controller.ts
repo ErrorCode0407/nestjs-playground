@@ -6,7 +6,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService){}
 
   @Post('login')
-  login (@Body() user: {email: string , password: string}):string {
-    return 'login'
+  login (email: string , password: string):string {
+    return this.authService.login(email, password)
   }
 }

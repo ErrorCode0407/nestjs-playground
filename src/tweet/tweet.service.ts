@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, RequestTimeoutException } from '@nestjs/common';
 import { UsersService } from '../users/users.service.js';
 import { CreateTweetDto } from './dtos/create-tweet.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -17,10 +17,26 @@ export class TweetService {
     private tweetRepository: Repository<TweetEntity>
   ) { }
 
-  getUserTweets(userId: number){
+  getAllTweets() {
+    try {
+      return this.tweetRepository.find({
+        relations: {
+          user: true,
+          hashtags: true
+        }
+      })
+    } catch (error) {
+      console.log(error)
+      throw new RequestTimeoutException('An error has occurred. please try again later')
+    }
+  }
+
+  async getUserTweets(userId: number) {
+    let user = await this.userService.getUserById(userId)
+
     return this.tweetRepository.find({
       where: {
-        user: {id: userId}
+        user: { id: user.id }
       },
       relations: {
         user: true,
@@ -29,29 +45,24 @@ export class TweetService {
     });
   }
 
-  async createTweet(userId: number, tweet: CreateTweetDto) {
+  async createTweet(userId: number, tweetDto: CreateTweetDto) {
     // find the user
-    // i know this method is wrong; i just want to try it out
-    let user = await this.userService.getUserById(userId)
-    if (typeof (user) !== 'object') {
-      return 'user not found'
-    }
-    
-    let tags;
-    if (tweet.hashtags){
-      // get tags
-      tags = await this.hashtagService.findHashtags(tweet.hashtags)
-    
-      if (tags.length != tweet.hashtags.length){
-        return 'Some of your tags are unavailable.'
-      }
+    const user = await this.userService.getUserById(userId)
+
+    // get hashtags
+    let hashtags;
+    if (tweetDto.hashtags) {
+      hashtags = await this.hashtagService.findHashtags(tweetDto.hashtags);
+
+      if (hashtags.length != tweetDto.hashtags.length)
+        throw new BadRequestException('Some of your tags are unavailable.');
     }
 
     // create tweet
     let newTweet = this.tweetRepository.create({
-      ...tweet,
+      ...tweetDto,
       user,
-      hashtags: tags,
+      hashtags,
     })
 
     // save tweet
@@ -60,47 +71,45 @@ export class TweetService {
     return 'Tweet written successfully'
   }
 
-  async updateTweet(tweetId: number, newTweet: UpdateTweetDto){
-    // btw i know this is wrong, just for test -_-
+  async getTweetById(tweetId: number) {
+    let tweet = await this.tweetRepository.findOneBy({ id: tweetId })
 
-    // find tweet by id
-    let tweet = await this.tweetRepository.findOneBy({id: tweetId});
-    
-    if (!tweet){
-      return 'tweet not found'
-    };
+    if (!tweet) throw new NotFoundException("tweet by given id was not found");
 
-    // find all hashtags
-    let tags = tweet.hashtags;
-    if (newTweet.hashtags){
-      tags = await this.hashtagService.findHashtags(newTweet.hashtags)
-
-      if (tags.length != newTweet.hashtags.length){
-        return 'Some of your tags are unavailable.'
-      }
-    };
-
-    tweet.content = newTweet.content ?? tweet.content;
-    tweet.image = newTweet.image ?? tweet.image;
-    tweet.hashtags = tags;
-
-    const result = await this.tweetRepository.save(tweet)
-
-    return result;
+    return tweet
   }
-  
+
+  async updateTweet(tweetId: number, tweetDto: UpdateTweetDto) {
+    // find tweet
+    let tweet = await this.getTweetById(tweetId)
+
+    // get all hashtags
+    let oldHashtags = tweet.hashtags;
+    if (tweetDto.hashtags) {
+      oldHashtags = await this.hashtagService.findHashtags(tweetDto.hashtags)
+
+      if (oldHashtags.length != tweetDto.hashtags.length)
+        throw new BadRequestException('Some of your tags are unavailable.');
+    };
+
+    // update tweet and save it
+    tweet.content = tweetDto.content ?? tweet.content;
+    tweet.image = tweetDto.image ?? tweet.image;
+    tweet.hashtags = oldHashtags;
+
+    const newTweet = await this.tweetRepository.save(tweet)
+    return newTweet;
+  }
 
   async deleteTweet(tweetId: number) {
-    const tweet = await this.tweetRepository.findOneBy({id: tweetId})
-    if (!tweet){
-      return 'tweet not found'
-    }
-    await this.tweetRepository.delete({
-      id: tweet.id
-    })
+    // find tweet
+    let tweet = await this.getTweetById(tweetId)
+
+    const result = await this.tweetRepository.delete({ id: tweet.id })
+
+    if (!result.affected) throw new NotFoundException('user by given id was not found');
 
     return 'tweet was deleted successfully'
   }
-
 
 }
