@@ -1,11 +1,14 @@
 import { BadRequestException, Injectable, NotFoundException, RequestTimeoutException } from '@nestjs/common';
 import { UsersService } from '../users/users.service.js';
-import { CreateTweetDto } from './dtos/create-tweet.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { TweetEntity } from './tweet.entity.js';
-import { Repository } from 'typeorm';
 import { HashtagService } from '../hashtag/hashtag.service.js';
-import { UpdateTweetDto } from './dtos/update-tweet.dto.js';
+import { PaginationProvider } from '../common/pagination/pagination.provider.js';
+import type { CreateTweetDto } from './dtos/create-tweet.dto.js';
+import type { Repository } from 'typeorm';
+import type { UpdateTweetDto } from './dtos/update-tweet.dto.js';
+import type { PaginationQueryDto } from '../common/pagination/dtos/pagination-query.dto.js';
+import type { PaginationInterface } from '../common/pagination/pagination.interface.js';
 
 @Injectable()
 export class TweetService {
@@ -14,35 +17,34 @@ export class TweetService {
     private readonly hashtagService: HashtagService,
 
     @InjectRepository(TweetEntity)
-    private tweetRepository: Repository<TweetEntity>
-  ) { }
+    private tweetRepository: Repository<TweetEntity>,
 
-  getAllTweets() {
+    private readonly paginationProvider: PaginationProvider
+  ) { };
+
+  async getAllTweets(paginationQueryDto: PaginationQueryDto): Promise<PaginationInterface<TweetEntity>> {
     try {
-      return this.tweetRepository.find({
-        relations: {
-          user: true,
-          hashtags: true
-        }
-      })
+      return await this.paginationProvider.paginationQuery(
+        paginationQueryDto,
+        this.tweetRepository,
+        undefined,
+        { user: true, hashtags: true }
+      )
     } catch (error) {
       console.log(error)
       throw new RequestTimeoutException('An error has occurred. please try again later')
     }
   }
 
-  async getUserTweets(userId: number) {
+  async getUserTweets(userId: number, paginationQueryDto: PaginationQueryDto): Promise<PaginationInterface<TweetEntity>> {
     let user = await this.userService.getUserById(userId)
 
-    return this.tweetRepository.find({
-      where: {
-        user: { id: user.id }
-      },
-      relations: {
-        user: true,
-        hashtags: true
-      }
-    });
+    return await this.paginationProvider.paginationQuery(
+      paginationQueryDto,
+      this.tweetRepository,
+      { user: { id: user.id } },
+      { user: true, hashtags: true }
+    )
   }
 
   async createTweet(userId: number, tweetDto: CreateTweetDto) {

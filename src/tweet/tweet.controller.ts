@@ -1,23 +1,27 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
 import { TweetService } from './tweet.service.js';
 import { CreateTweetDto } from './dtos/create-tweet.dto.js';
 import { UpdateTweetDto } from './dtos/update-tweet.dto.js';
+import { PaginationQueryDto } from '../common/pagination/dtos/pagination-query.dto.js';
 
 // http://localhost:3000/tweet
 @Controller('tweet')
 export class TweetController {
   constructor(private readonly tweetService: TweetService) { }
 
-  // get: http://localhost:3000/tweet
+  // get: http://localhost:3000/tweet?page=1&limit=10
   @Get()
-  getAllTweets() {
-    return this.tweetService.getAllTweets()
+  getAllTweets(@Query() paginationQueryDto: PaginationQueryDto) {
+    return this.tweetService.getAllTweets(paginationQueryDto)
   }
 
-  // get: http://localhost:3000/tweet/userId
+  // get: http://localhost:3000/tweet/userId?page=1&limit=10
   @Get(':userId')
-  getUserTweets(@Param('userId', ParseIntPipe) userId: number) {
-    return this.tweetService.getUserTweets(userId)
+  getUserTweets(
+    @Param('userId', ParseIntPipe) userId: number,
+    @Query() paginationQueryDto: PaginationQueryDto
+  ) {
+    return this.tweetService.getUserTweets(userId, paginationQueryDto)
   }
 
   // post: http://localhost:3000/tweet/userId

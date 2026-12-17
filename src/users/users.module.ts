@@ -4,11 +4,13 @@ import { UsersService } from './users.service.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserEntity } from './user.entity.js';
 import { ProfileEntity } from '../profile/profile.entity.js';
+import { PaginationModule } from '../common/pagination/pagination.module.js';
 
 @Module({
   controllers: [UsersController],
   providers: [UsersService],
   exports: [UsersService],
-  imports: [TypeOrmModule.forFeature([UserEntity , ProfileEntity])]
+  imports: [TypeOrmModule.forFeature([UserEntity , ProfileEntity]),
+    PaginationModule]
 })
 export class UsersModule {}

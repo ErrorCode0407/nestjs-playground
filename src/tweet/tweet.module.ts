@@ -5,6 +5,7 @@ import { UsersModule } from '../users/users.module.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { TweetEntity } from './tweet.entity.js';
 import { HashtagModule } from '../hashtag/hashtag.module.js';
+import { PaginationModule } from '../common/pagination/pagination.module.js';
 
 @Module({
   controllers: [TweetController],
@@ -12,7 +13,8 @@ import { HashtagModule } from '../hashtag/hashtag.module.js';
   imports: [
     TypeOrmModule.forFeature([TweetEntity]),
     UsersModule,
-    HashtagModule]
+    HashtagModule,
+    PaginationModule]
 })
 
 export class TweetModule { }
