@@ -9,6 +9,7 @@ import { ProfileModule } from './profile/profile.module.js';
 import { HashtagModule } from './hashtag/hashtag.module.js';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { PaginationModule } from './common/pagination/pagination.module.js';
+import { HashModule } from './common/providers/hash/hash.module.js';
 import appConfig from './config/app.config.js';
 import databaseConfig from './config/database.config.js';
 import envValidation from './config/env.validation.js';
@@ -39,7 +40,7 @@ const NODE_ENV = process.env.NODE_ENV;
           password: configService.get<string>('database.password'),
           database: configService.get<string>('database.database')
         })
-    }), ProfileModule, HashtagModule, PaginationModule],
+    }), ProfileModule, HashtagModule, PaginationModule, HashModule],
   controllers: [AppController],
   providers: [AppService],
 })

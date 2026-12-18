@@ -7,6 +7,7 @@ import { ProfileEntity } from './profile.entity.js';
 @Module({
   providers: [ProfileService],
   controllers: [ProfileController],
-  imports: [TypeOrmModule.forFeature([ProfileEntity])]
+  imports: [TypeOrmModule.forFeature([ProfileEntity])],
+  exports: [ProfileService]
 })
 export class ProfileModule {}

@@ -1,8 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException, RequestTimeoutException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, RequestTimeoutException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserEntity } from './user.entity.js';
-import { ProfileEntity } from '../profile/profile.entity.js';
 import { PaginationProvider } from '../common/pagination/pagination.provider.js';
+import { HashingProvider } from '../common/providers/hash/hashing.provider.js';
+import { ProfileService } from '../profile/profile.service.js';
 import type { CreateUserDto } from './dtos/create-user.dto.js';
 import type { Repository } from 'typeorm';
 import type { PaginationQueryDto } from '../common/pagination/dtos/pagination-query.dto.js';
@@ -15,10 +16,9 @@ export class UsersService {
     @InjectRepository(UserEntity)
     private userRepository: Repository<UserEntity>,
 
-    @InjectRepository(ProfileEntity)
-    private profileRepository: Repository<ProfileEntity>,
-
-    private readonly paginationProvider: PaginationProvider
+    private readonly profileService: ProfileService,
+    private readonly paginationProvider: PaginationProvider,
+    private readonly hashingProvider: HashingProvider
   ) { }
 
   async getAllUsers(paginationQueryDto: PaginationQueryDto): Promise<PaginationInterface<UserEntity>> {
@@ -45,18 +45,26 @@ export class UsersService {
     if (dupUsername) throw new BadRequestException("This username already exists on this site.");
     if (dupEmail) throw new BadRequestException("This email already exists on this site.");
 
+    // get user entered data from userDto
+    const { user_name , email , password: rawPassword } = userDto
+    // hash password
+    const password = await this.hashingProvider.hashPassword(rawPassword)
+
     // create profile
-    const profile = this.profileRepository.create()
-    await this.profileRepository.save(profile)
+    const profile = await this.profileService.createProfile()
 
-    // create the user
-    const newUser = this.userRepository.create(userDto);
+    // create user
+    const newUser = this.userRepository.create({
+      user_name,
+      email,
+      password,
+      profile: profile
+    });
 
-    // insert profile_id into user and save it
-    newUser.profile = profile;
+    // save user
     await this.userRepository.save(newUser);
 
-    return 'user has been created'
+    return 'Your account has been successfully created.'
   }
 
   async getUserById(userId: number) {
@@ -77,6 +85,12 @@ export class UsersService {
     if (!result.affected) throw new NotFoundException('user by given id was not found');
 
     return 'User was deleted successfully.'
+  }
+
+  async getUserByUsername (user_name: string){
+    const user = await this.userRepository.findOneBy({user_name})
+    if (!user) throw new UnauthorizedException('user not found');
+    return user;
   }
 
 }
